@@ -1,0 +1,23 @@
+# ---- MATLAB clutter ----
+*.asv
+*.m~
+*.autosave
+*.mlx.bak
+slprj/
+
+# ---- Files EMWET and Q3D write at run time (root folder only) ----
+/*.init
+/*.load
+/*.weight
+/*.dat
+# Q3D may write temporary files into Storage: keep only the executables
+Storage/*
+!Storage/*.exe
+
+# ---- Scratch results (final results in results/ ARE committed) ----
+results/scratch/
+
+# ---- OS ----
+Thumbs.db
+desktop.ini
+.DS_Store
