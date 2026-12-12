@@ -1,7 +1,7 @@
 function geo = geometry(v, C)
-% GEOMETRY  Planform, derived quantities and tank volume. 
+%GEOMETRY
 % Output: geo.c_r, geo.b_out, geo.S, geo.MAC, geo.AR, geo.TE_out,
-%         geo.Geom (for Q3D), geo.V_tank, airfoil coordinates
+%geo.Geom (for Q3D), geo.V_tank, airfoil coordinates
 
 %turns the design variables into everything the disciplines and constraints need
 
