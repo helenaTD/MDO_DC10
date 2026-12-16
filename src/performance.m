@@ -5,6 +5,44 @@ function PF = performance(v, geo, AE, W_str, C)
 %   k = 1 - 0.938 * exp(-R C_T / (V L/D)),  C_T = C_T,ref / eta
 %   W_fuel = k/(1-k) (W_A-W + W_str),  MTOW = W_A-W + W_str + W_fuel
 % Output: PF.Wfuel, PF.MTOW, PF.LD, PF.k, PF.CT, PF.eta, PF.CD_AW, PF.D_AW
-
 % TODO
+
+
+M = v(C.idx.M);         % Retrieve cruise flow conditions
+H = v(C.idx.H);
+[rho, a, ~, ~, ~] = isa_atm(H);
+V = M * a;
+q = 0.5 * rho * V^2;
+
+% Determine wingless drag from eq.17
+CD_AW = C.CD_AW_ref * C.S_ref / geo.S;
+D_AW = CD_AW * q * geo.S;
+
+% Determine lift over drag using equ.16
+LD = AE.CL / (AE.CD + CD_AW);
+
+% Determine thrust efficiency from eq. 15b
+eta = exp(-(V - C.V_ref)^2 / 9800 - (H - C.H_ref)^2 / 12500000);
+C_T = C.CT_ref / eta;
+
+% Determine variable k from the Breguet equation eq. 12b
+k = 1 - 0.938 * exp(-C.R * C_T / (V * LD));
+
+% Determine the weight of the fuel for k from eq14
+Wfuel = k / (1 - k) * (W_str.W_str_wing + C.WA_W);
+
+% Determine MTOW from eq 18
+MTOW = C.WA_W + Wfuel + W_str.W_str_wing;
+
+CO2 = Wfuel * C.CO2;
+
+PF.CO2 = CO2;
+PF.Wfuel = Wfuel;
+PF.MTOW = MTOW;
+PF.LD = LD;
+PF.k = k;
+PF.CT = C_T;
+PF.eta = eta;
+PF.CD_AW = CD_AW;
+PF.D_AW = D_AW;
 end

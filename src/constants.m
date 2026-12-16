@@ -56,16 +56,18 @@ C.R      = 5373*1852;  % [m]   design range, 5373 nm
 C.CT_ref = 1.8639e-4;  % [1/s] reference SFC (assignment)
 C.LD_ref = 16;         % [-]   overall cruise L/D of the reference aircraft
 C.CO2    = 3.16;       % [kg CO2 / kg fuel]
+%C.CD_AW_ref = 
 
 %% Reference cruise condition (engine is sized for this point, Eq. 14)
 C.H_ref = C.x0(C.idx.H);                     % [m]
 C.M_ref = C.x0(C.idx.M);                     % [-]
-T_ref   = 288.15 - 0.0065*C.H_ref;           % ISA troposphere temperature [K]
+C.T_ref   = 288.15 - 0.0065*C.H_ref;           % ISA troposphere temperature [K]
 C.V_ref = C.M_ref*sqrt(1.4*287.05*T_ref);    % [m/s] ~266.8 m/s
 
 %% Reference weights (Jenkinson)
 C.MTOW_ref  = 263636;  % [kg]
 C.Wfuel_ref = 115957;  % [kg]
+%C.WA_W = 
 
 %% Structures (EMWET) - material from assignment Table 1
 C.E         = 70e9;    % [Pa]
