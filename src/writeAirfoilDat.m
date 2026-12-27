@@ -9,8 +9,8 @@ up = flipud(Xu); %1-> 0 over the upper
 surface
 low = Xl(2:end,:); %0-> 1 over the lower
 surface, LE not repeated
-fid = fopen([name '.dat'], 'wt');
-fprintf(fid, '%.6f %.6f\n', [up; low]');
+fid = fopen([name ".dat"], "wt");
+fprintf(fid, "%.6f %.6f\n", [up; low]');
 fclose(fid);
 
 end
