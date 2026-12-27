@@ -16,15 +16,15 @@ AC.Wing.inc  = C.i_w;       % Assign the constant wing incdence angle
 
 % Airfoil coefficients input matrix
 %                    | -> upper curve coeff.  <-|   | ->   lower curve coeff.  <-| 
-Au = v(C.idx.Au);           % Retrieve the wing coefficients
-Al = v(C.idx.Al);
+Au = v.Au;           % Retrieve the wing coefficients
+Al = v.Al;
 AC.Wing.Airfoils = [Au Al;  % Assign wing shape to each section (constant)
     Au Al;
     Au Al];
 
 
 AC.Wing.eta = [0; 
-    C.y_kink/v(C.idx.b); 
+    C.y_kink/v.b; 
     1];  % Spanwise location of the airfoil sections
 
 % Viscous vs inviscid
@@ -34,8 +34,8 @@ AC.Aero.MaxIterIndex = 150;    %Maximum number of Iteration for the
 
 
 % Flight Condition
-M = C.M_0;         % peak cruise flow conditions
-H = v(C.idx.H);
+M = C.M_MO;         % peak cruise flow conditions
+H = v.H;
 [rho, a, ~, mu, ~] = isa_atm(H);
 V = M * a;
 MAC = geo.MAC;
@@ -71,8 +71,9 @@ cm = Res.Wing.cm_c4;
 % Store information in LD (Not sure all is relevant but can always delete
 % later)
 
-LD.eta = y / v(C.idx.b);
+LD.eta = y / v.b;
 LD.L = c .* cl * q;
 LD.M = c .* geo.MAC .* cm .* q;
+LD.Res = Res; LD.V = V; LD.Re = Re;
 
 end

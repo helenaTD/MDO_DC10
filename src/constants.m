@@ -62,7 +62,7 @@ C.CO2    = 3.16;       % [kg CO2 / kg fuel]
 C.H_ref = C.x0(C.idx.H);                     % [m]
 C.M_ref = C.x0(C.idx.M);                     % [-]
 C.T_ref   = 288.15 - 0.0065*C.H_ref;           % ISA troposphere temperature [K]
-C.V_ref = C.M_ref*sqrt(1.4*287.05*T_ref);    % [m/s] ~266.8 m/s
+C.V_ref = C.M_ref*sqrt(1.4*287.05*C.T_ref);    % [m/s] ~266.8 m/s
 
 %% Reference weights (Jenkinson)
 C.MTOW_ref  = 263636;  % [kg]

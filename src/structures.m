@@ -3,8 +3,8 @@ function W_str = structures(v, geo, LD, MTOWt, Wfuelt, C)
 % Output W_str.W_str_wing
 %call geomet5ry inpuits from geometry.m
 
-name   = "dc10" ; % so dc10.init, dc10.load, dc10.weight
-afName = [name "af"]; % dc10af.dat
+name   = C.name; % so dc10.init, dc10.load, dc10.weight
+afName = [name 'af']; % dc10af.dat
 
 % 1.airfoil file 
 writeAirfoilDat(v.Au, v.Al, afName);
@@ -14,7 +14,7 @@ ZFW   = MTOWt - Wfuelt;
 span  = 2*v.b; %EMWET needs the FULL span
 eta_e = C.y_eng/v.b;  % engine position as y/(b/2)
 
-fid = fopen([name ".init"], "w"); %file write inputs from user manual specified
+fid = fopen([name '.init'], 'w'); %file write inputs from user manual specified
 fprintf(fid, "%.8g %.8g\n", MTOWt, ZFW);                       
 fprintf(fid, "%.8g\n", C.n_max);                               
 fprintf(fid, "%.8g %.8g %d %d\n", geo.S, span, 3, 2);        
@@ -44,13 +44,13 @@ end
 if eta(end) < 1% and the load goes to zero at the tip
     eta = [eta; 1];  L = [L; 0];  M = [M; 0];
 end
-fid = fopen([name ".load"], "w"); %write file
+fid = fopen([name '.load'], 'w'); %write file
 fprintf(fid, "%.6f %.6e %.6e\n", [eta L M]'); %as user manual,position, lift, pitcking moment
 fclose(fid);
 
 %RUN EMWET(delete the old output first, so a failed run is never read as a result)
-wFile = [name ".weight"];
-if exist(wFile, "file"), delete(wFile); end
+wFile = [name '.weight'];
+if exist(wFile, 'file'), delete(wFile); end
 EMWET(name);
 
 %Read the wing mass

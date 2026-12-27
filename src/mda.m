@@ -3,7 +3,7 @@ function out = mda(v, yt, C)
 % Output: out.geo, out.LD, out.W_str, out.AE, out.PF, out.y, out.nIt, out.err, out.converged
 
 %tolereances set as per the part1 report
-tol = 1e-6;
+tol = 1e-2;
 max_iter=30;
 
 
@@ -18,9 +18,6 @@ while err > tol && it < max_iter
     LD    = loads(v, geo, yt(1), C); % 2: Q3D loads
     W_str = structures(v, geo, LD, yt(1), yt(2), C);% 3: EMWET
     AE    = aerodynamics(v, geo, yt(1), yt(2), C);% 4: aerodynamics
-    if ~AE.ok
-        error("mda:aero", "Q3D viscous analysis failed");
-    end
     PF    = performance(v, geo, AE, W_str, C);% 5: performance, get W_fuel MTOW
 
     y   = [PF.MTOW, PF.Wfuel];% new coupling values

@@ -16,15 +16,15 @@ AC.Wing.inc  = C.i_w;       % Assign the constant wing incdence angle
 
 % Airfoil coefficients input matrix
 %                    | -> upper curve coeff.  <-|   | ->   lower curve coeff.  <-| 
-Au = v(C.idx.Au);           % Retrieve the wing coefficients
-Al = v(C.idx.Al);
+Au = v.Au;           % Retrieve the wing coefficients
+Al = v.Al;
 AC.Wing.Airfoils = [Au Al;  % Assign wing shape to each section (constant)
     Au Al;
     Au Al];
 
 
 AC.Wing.eta = [0; 
-    C.y_kink/v(C.idx.b); 
+    C.y_kink/v.b; 
     1];  % Spanwise location of the airfoil sections
 
 % Viscous vs inviscid
@@ -34,8 +34,8 @@ AC.Aero.MaxIterIndex = 150;    %Maximum number of Iteration for the
 
 
 % Flight Condition
-M = v(C.idx.M);         % Retrieve cruise flow conditions
-H = v(C.idx.H);
+M = v.M;         % Retrieve cruise flow conditions
+H = v.H;
 [rho, a, ~, mu, ~] = isa_atm(H);
 V = M * a;
 MAC = geo.MAC;
@@ -62,7 +62,9 @@ Res = Q3D_solver(AC);       % Run simulation
 % later)
 AE.CL = Res.CLwing;     % XDSM output
 AE.CD = Res.CDwing;     % XDSM output
-AE.CDi = Res.Wing.cdi;  
+%AE.CDi = Res.Wing.cdi;
+AE.CDi =2*trapz(Res.Wing.Yst, Res.Wing.chord.*Res.Wing.cdi)/geo.S;
+AE.Re  = Re;
 AE.alpha = Res.Alpha;
 AE.V = V;
 AE.q = q;

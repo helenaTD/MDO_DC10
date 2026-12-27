@@ -9,7 +9,7 @@ if strcmp(state, 'iter')
 
     HIST.iter(end+1)   = ov.iteration;          % (end+1) for scalar, (end+1, :) for vector
     HIST.f(end+1)      = ov.fval;
-    HIST.g(end+1, :)   = out.g;
+    HIST.g(:, end+1) = out.g;
     HIST.x(end+1, :)   = xhat(:)';
     HIST.foo(end+1)    = ov.firstorderopt;
     HIST.cviol(end+1)  = ov.constrviolation;

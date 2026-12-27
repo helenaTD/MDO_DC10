@@ -8,8 +8,8 @@ function PF = performance(v, geo, AE, W_str, C)
 % TODO
 
 
-M = v(C.idx.M);         % Retrieve cruise flow conditions
-H = v(C.idx.H);
+M = v.M;         % Retrieve cruise flow conditions
+H = v.H;
 [rho, a, ~, ~, ~] = isa_atm(H);
 V = M * a;
 q = 0.5 * rho * V^2;
@@ -29,11 +29,11 @@ C_T = C.CT_ref / eta;
 k = 1 - 0.938 * exp(-C.R * C_T / (V * LD));
 
 % Determine the weight of the fuel for k from eq14
-Wfuel = k / (1 - k) * (W_str.W_str_wing + C.WA_W);  %Check name of str.
+Wfuel = k / (1 - k) * (W_str + C.W_AW);  %Check name of str.
 % C.WA_W does not yet exist
 
 % Determine MTOW from eq 18
-MTOW = C.WA_W + Wfuel + W_str.W_str_wing;
+MTOW = C.W_AW+ Wfuel + W_str;
 
 CO2 = Wfuel * C.CO2;
 

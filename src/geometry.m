@@ -51,7 +51,7 @@ y_end_tank = v.b * C.tank_end ;
 yt = linspace(0, y_end_tank, 400);
 ct = interp1([0, C.y_kink, v.b], [geo.c_r, v.c_kink, v.c_tip], yt); %chord known at the 3 points
 
-A_box =Abox_bar * ct.^2;   %report:Ab(y) = A¯b c(y)^2, used .^for per element square
+A_box =geo.Abox_bar * ct.^2;   %report:Ab(y) = A¯b c(y)^2, used .^for per element square
 
 
 geo.V_1tank = trapz(yt, A_box);  %only on one wing
