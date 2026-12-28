@@ -31,10 +31,13 @@ k = 1 - 0.938 * exp(-C.R * C_T / (V * LD));
 % Determine the weight of the fuel for k from eq14
 Wfuel = k / (1 - k) * (W_str + C.W_AW);  %Check name of str.
 % C.WA_W does not yet exist
+V_fuel = Wfuel / C.rho_fuel;
+
+
 
 % Determine MTOW from eq 18
 MTOW = C.W_AW+ Wfuel + W_str;
-
+WS = MTOW / geo.S;
 CO2 = Wfuel * C.CO2;
 
 PF.CO2 = CO2;
@@ -46,4 +49,6 @@ PF.CT = C_T;
 PF.eta = eta;
 PF.CD_AW = CD_AW;
 PF.D_AW = D_AW;
+PF.V_fuel = V_fuel;
+PF.WS = WS;
 end

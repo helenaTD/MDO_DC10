@@ -38,9 +38,9 @@ try
     PF  = MDA.PF;
     geo = MDA.geo;
     out.f = PF.Wfuel / C.Wfuel0;                  % normalised with the initial design
-    out.g = [(PF.Wfuel / C.rho_fuel) / (C.f_tank * geo.V_tank) - 1;
+    out.g = [(PF.V_fuel) / (C.f_tank * geo.V_tank) - 1;
         PF.MTOW / C.MTOW_ref - 1;
-        (PF.MTOW / geo.S) / C.WS_ref - 1];
+        (PF.WS) / C.WS_ref - 1];
     out.r  = MDA;
     out.ok = true;
 catch ME

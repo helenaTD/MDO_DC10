@@ -5,6 +5,9 @@ clear evalDesign% resetcache
 addpath(genpath('src')); addpath('post');
 if ~exist('results','dir'), mkdir('results'); end
 
+tic
+
+
 global HIST
 HIST = struct('iter',[],'f',[],'g',[],'x',[],'foo',[],'cviol',[],'fevals',[]);
 
@@ -56,5 +59,9 @@ out_opt  = evalDesign(xhat_opt, C);
 save('results/final.mat', 'xhat_opt', 'f_opt', 'exitflag', 'output', 'T_run', ...
     'out_init', 'out_opt', 'opts', 'C');
 
+elpased = toc;
+HIST.time = elapsed;
+
 %5. Display Results
-makePlots(opts, out_opt, HIST, C);
+makePlots(out_init, out_opt, HIST, C);
+makeTables(out_init, out_opt, HIST, C);

@@ -35,8 +35,8 @@ cdi_opt = out_opt.r.AE.Res.Wing.cdi;
 cdi_init = out_init.r.AE.Res.Wing.cdi;
 Cd_opt = out_opt.r.AE.Res.Section.Cd;
 Cd_init = out_init.r.AE.Res.Section.Cd;
-Y_opt = out_opt.r.AE.Res.Section.Y;
-Y_init = out_init.r.AE.Res.Section.Y;
+Y_opt = out_opt.r.AE.Res.Section.Y(:);
+Y_init = out_init.r.AE.Res.Section.Y(:);
 
 % Mirror across line of symetry
 cdi_opt_full = [ flipud(cdi_opt); cdi_opt];
@@ -48,7 +48,7 @@ Y_init_full  = [-flipud(Y_init);  Y_init];
 
 % Plot the lift distributions
 figure; hold on; grid on
-plot(y_init_full, cdi_init_full, 'k-', 'LineWidth', 1.5, 'DisplayName', 'Initial Induced');
+plot(y_init_full, cdi_init_full, 'g-', 'LineWidth', 1.5, 'DisplayName', 'Initial Induced');
 plot(y_opt_full,  cdi_opt_full,  'b--',  'LineWidth', 1.5, 'DisplayName', 'Optimised Induced');
 plot(Y_opt_full, Cd_opt_full, 'r:', 'LineWidth', 1.5, 'DisplayName', 'Optimised Profile');
 plot(Y_init_full, Cd_init_full, 'y-.', 'LineWidth', 1.5, 'DisplayName', 'Initial Profile')
@@ -125,26 +125,75 @@ exportgraphics(gcf, 'results/planform.pdf');
 
 %%% Isometric view (Not sure if this is possible on MATLAB)
 
-%%% Convergence history
-n = HIST.iter;
-foo = HIST.foo;
-cviol_fuel_volume = HIST.g(:,1);
-cviol_MTOW = HIST.g(:,2);
-cviol_wing_loading = HIST.g(:,3);
-
+%%% Isometric view (made with claude.ai)
 figure; hold on; grid on
-semilogy(n, foo, 'b-', 'LineWidth', 1.5, 'DisplayName', 'First-Order Oprimality');
-xlabel('Iteration'); ylabel('Value (logarithmic scale)');
-legend('Location', 'best');
-exportgraphics(gcf, 'results/Convergence_History.pdf', 'Resolution', 300);
+h1 = drawWing(out_init.r.geo, C, [0.85 0.15 0.15]);
+h2 = drawWing(out_opt.r.geo,  C, [0.10 0.30 0.85]);
+axis equal
+set(gca, 'XDir', 'reverse')           % nose towards the front of the view
+view(-35, 25)                         % azimuth, elevation: change to taste
+xlabel('x  [m]'); ylabel('y  [m]'); zlabel('z  [m]');
+legend([h1 h2], {'Initial', 'Optimised'}, 'Location', 'best');
+camlight headlight; lighting gouraud
+exportgraphics(gcf, 'results/isometric.pdf', 'ContentType', 'vector');
 
-semilogy(n,  cviol_fuel_volume,  'b-',  'LineWidth', 1.5, 'DisplayName', 'Fuel Volume Violation');
-semilogy(n,  cviol_MTOW,  'r-',  'LineWidth', 1.5, 'DisplayName', 'MTOW Violation');
-semilogy(n,  cviol_wing_loading,  'g-',  'LineWidth', 1.5, 'DisplayName', 'Wing Loading Violation');
-xlabel('Iteration'); ylabel('Value (logarithmic scale)');
-legend('Location', 'best');
-exportgraphics(gcf, 'results/Constraint_Violation_History.pdf', 'Resolution', 300);
+%%% Convergence history
+n = HIST.iter(:);
 
+% Objective
+figure; plot(n, HIST.f, 'o-', 'LineWidth', 1.5); grid on
+xlabel('Iteration'); ylabel('f = W_{fuel}/W_{fuel,0}  [-]');
+exportgraphics(gcf, 'results/Objective_History.pdf', 'ContentType', 'vector');
+
+% First-order optimality
+figure; semilogy(n, HIST.foo, 'o-', 'LineWidth', 1.5); grid on
+xlabel('Iteration'); ylabel('First-order optimality');
+exportgraphics(gcf, 'results/Optimality_History.pdf', 'ContentType', 'vector');
+
+% Constraints with feasibility band (feasible when g <= 0)
+figure; hold on; grid on
+
+
+plot(n, HIST.g(1,:), 'r-', 'LineWidth', 1.5, 'DisplayName', 'g_1 fuel volume');
+plot(n, HIST.g(2,:), 'g-', 'LineWidth', 1.5, 'DisplayName', 'g_2 MTOW');
+plot(n, HIST.g(3,:), 'b-', 'LineWidth', 1.5, 'DisplayName', 'g_3 wing loading');
+%yline(0, 'k--', 'HandleVisibility', 'off');
+%ylim([ylo yhi]); 
+xlabel('Iteration'); ylabel('g_i  [-]');
+legend('Location', 'best');
+exportgraphics(gcf, 'results/Constraint_History.pdf', 'ContentType', 'vector');
+
+% Isometric function (made with claude.ai)
+function h = drawWing(geo, C, col)
+    G  = geo.Geom;                    % rows: root, kink, tip. Columns: xLE y z chord twist
+    nS = size(G, 1);
+    nP = size(geo.Xu, 1);
+    [Xu, Yu, Zu, Xl, Yl, Zl] = deal(zeros(nS, nP));
+
+    for k = 1:nS
+        th = G(k,5) + C.i_w;          % local incidence = twist + root incidence [deg]
+        c  = G(k,4);
+        xu = geo.Xu(:,1)';  zu = geo.Xu(:,2)';
+        xl = geo.Xl(:,1)';  zl = geo.Xl(:,2)';
+
+        % Scale by chord, rotate about the leading edge (nose up = positive), then translate
+        Xu(k,:) = G(k,1) + c*( xu*cosd(th) + zu*sind(th));
+        Zu(k,:) = G(k,3) + c*(-xu*sind(th) + zu*cosd(th));
+        Xl(k,:) = G(k,1) + c*( xl*cosd(th) + zl*sind(th));
+        Zl(k,:) = G(k,3) + c*(-xl*sind(th) + zl*cosd(th));
+        Yu(k,:) = G(k,2);   Yl(k,:) = G(k,2);
+    end
+
+    for s = [1 -1]                    % right wing, then mirrored left wing
+        hs = surf(Xu, s*Yu, Zu, 'FaceColor', col, 'EdgeColor', 'none', 'FaceAlpha', 0.6);
+        surf(Xl, s*Yl, Zl, 'FaceColor', col, 'EdgeColor', 'none', 'FaceAlpha', 0.6);
+        for k = 1:nS                  % outline of each section (root, kink, tip)
+            plot3([Xu(k,:) fliplr(Xl(k,:))], s*[Yu(k,:) fliplr(Yl(k,:))], ...
+                  [Zu(k,:) fliplr(Zl(k,:))], 'Color', col, 'LineWidth', 1);
+        end
+        if s == 1, h = hs; end        % handle for the legend
+    end
+end
 %% Local function (keep at the end of the script) (made with claude.AI)
 function h = plotPlanform(y_kink, c_r, c_kink, c_tip, b_out, LE, col, full)
     b  = y_kink + b_out;                          % semi-span

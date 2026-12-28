@@ -4,7 +4,7 @@ function out = mda(v, yt, C)
 
 %tolereances set as per the part1 report
 tol = 1e-2;
-max_iter=30;
+max_iter=2;
 
 
 geo = geometry(v, C);% geometry does not depend on y so run once
