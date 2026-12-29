@@ -79,6 +79,8 @@ C.panel_eff = 0.96;    % [-]  stiffened panel efficiency (Tutorial 7 example), c
 C.m_eng     = 4050;    % [kg] CF6-50, one wing-mounted engine per wing
 C.y_eng     = 8.64;    % [m]  engine position (0.343 of the reference semi-span)
 
+C.q3d_iter  = 150;      % Number of iterations that the viscous Q3D solver runs
+
 %% File names used by EMWET / Q3D
 C.name = 'dc10';       % EMWET writes dc10.init, dc10.load, dc10.weight
 

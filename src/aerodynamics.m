@@ -29,7 +29,8 @@ AC.Wing.eta = [0;
 
 % Viscous vs inviscid
 AC.Visc  = 1;              % 0 for inviscid and 1 for viscous analysis (3D therefore viscous)
-AC.Aero.MaxIterIndex = 150;    %Maximum number of Iteration for the
+AC.Aero.MaxIterIndex = C.q3d_iter;
+% if isfield(C, 'q3d_iter'), AC.Aero.MaxIterIndex = C.q3d_iter; end
 %convergence of viscous calculation
 
 

@@ -5,7 +5,8 @@ function makePlots(out_init, out_opt, HIST, C)
 % objective history, constraint history with feasibility band.
 
 % TODO
-
+s = settings;
+s.matlab.appearance.figure.GraphicsTheme.TemporaryValue = "light";
 
 %%% Lift distribution design point
 % Retrieve lift distribution information
@@ -22,8 +23,8 @@ cl_init_full = [ flipud(cl_init); cl_init];
 
 % Plot the lift distributions
 figure; hold on; grid on
-plot(y_init_full, cl_init_full, 'b-', 'LineWidth', 1.5, 'DisplayName', 'Initial');
-plot(y_opt_full,  cl_opt_full,  'r--',  'LineWidth', 1.5, 'DisplayName', 'Optimised');
+plot(y_init_full, cl_init_full, 'r-', 'LineWidth', 1.5, 'DisplayName', 'Initial');
+plot(y_opt_full,  cl_opt_full,  'b--',  'LineWidth', 1.5, 'DisplayName', 'Optimised');
 xline(0, ':', 'Color', [0.5 0.5 0.5], 'HandleVisibility', 'off');   % centreline
 xlabel('y  [m]'); ylabel('c_l  [-]');
 legend('Location', 'best');
@@ -48,10 +49,10 @@ Y_init_full  = [-flipud(Y_init);  Y_init];
 
 % Plot the lift distributions
 figure; hold on; grid on
-plot(y_init_full, cdi_init_full, 'g-', 'LineWidth', 1.5, 'DisplayName', 'Initial Induced');
+plot(y_init_full, cdi_init_full, 'r--', 'LineWidth', 1.5, 'DisplayName', 'Initial Induced');
 plot(y_opt_full,  cdi_opt_full,  'b--',  'LineWidth', 1.5, 'DisplayName', 'Optimised Induced');
-plot(Y_opt_full, Cd_opt_full, 'r:', 'LineWidth', 1.5, 'DisplayName', 'Optimised Profile');
-plot(Y_init_full, Cd_init_full, 'y-.', 'LineWidth', 1.5, 'DisplayName', 'Initial Profile')
+plot(Y_init_full, Cd_init_full, 'r-', 'LineWidth', 1.5, 'DisplayName', 'Initial Profile');
+plot(Y_opt_full, Cd_opt_full, 'b-', 'LineWidth', 1.5, 'DisplayName', 'Optimised Profile');
 xline(0, ':', 'Color', [0.5 0.5 0.5], 'HandleVisibility', 'off');   % centreline
 xlabel('y  [m]'); ylabel('c_l  [-]');
 legend('Location', 'best');
@@ -71,8 +72,8 @@ cl_init_full = [ flipud(cl_init); cl_init];
 
 % Plotting
 figure; hold on; grid on
-plot(y_init_full, cl_init_full, 'b-', 'LineWidth', 1.5, 'DisplayName', 'Initial');
-plot(y_opt_full,  cl_opt_full,  'r--',  'LineWidth', 1.5, 'DisplayName', 'Optimised');
+plot(y_init_full, cl_init_full, 'r-', 'LineWidth', 1.5, 'DisplayName', 'Initial');
+plot(y_opt_full,  cl_opt_full,  'b--',  'LineWidth', 1.5, 'DisplayName', 'Optimised');
 xline(0, ':', 'Color', [0.5 0.5 0.5], 'HandleVisibility', 'off');   % centreline
 xlabel('y  [m]'); ylabel('c_l  [-]');
 legend('Location', 'best');
@@ -86,10 +87,11 @@ airfoilInit_upper = out_init.r.geo.Xu;
 airfoilInit_lower = out_init.r.geo.Xl;
 
 figure; hold on; grid on
-plot(airfoilInit_upper(:,1), airfoilInit_upper(:,2), 'b-', 'DisplayName', 'Inital');
-plot(airfoilInit_lower(:,1), airfoilInit_lower(:,2), 'b-', 'HandleVisibility', 'off');
-plot(airfoilOpt_upper(:,1), airfoilOpt_upper(:,2), 'r-', 'DisplayName', 'Optimised');
-plot(airfoilOpt_lower(:,1), airfoilOpt_lower(:,2), 'r-', 'HandleVisibility', 'off');
+plot(airfoilInit_upper(:,1), airfoilInit_upper(:,2), 'r-', 'DisplayName', 'Inital');
+plot(airfoilInit_lower(:,1), airfoilInit_lower(:,2), 'r-', 'HandleVisibility', 'off');
+plot(airfoilOpt_upper(:,1), airfoilOpt_upper(:,2), 'b-', 'DisplayName', 'Optimised');
+plot(airfoilOpt_lower(:,1), airfoilOpt_lower(:,2), 'b-', 'HandleVisibility', 'off');
+axis equal
 xlabel('x  [m]'); ylabel('z  [m]'); legend('Location', 'best');
 exportgraphics(gcf, 'results/airfoil.pdf', 'Resolution', 300);
 
@@ -129,10 +131,10 @@ exportgraphics(gcf, 'results/planform.pdf');
 figure; hold on; grid on
 h1 = drawWing(out_init.r.geo, C, [0.85 0.15 0.15]);
 h2 = drawWing(out_opt.r.geo,  C, [0.10 0.30 0.85]);
-axis equal
 set(gca, 'XDir', 'reverse')           % nose towards the front of the view
 view(-35, 25)                         % azimuth, elevation: change to taste
 xlabel('x  [m]'); ylabel('y  [m]'); zlabel('z  [m]');
+axis equal
 legend([h1 h2], {'Initial', 'Optimised'}, 'Location', 'best');
 camlight headlight; lighting gouraud
 exportgraphics(gcf, 'results/isometric.pdf', 'ContentType', 'vector');

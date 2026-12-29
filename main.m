@@ -5,10 +5,9 @@ clear evalDesign% resetcache
 addpath(genpath('src')); addpath('post');
 if ~exist('results','dir'), mkdir('results'); end
 
-tic
-
 
 global HIST
+tALL = tic;
 HIST = struct('iter',[],'f',[],'g',[],'x',[],'foo',[],'cviol',[],'fevals',[]);
 
 % 1.Initialisee: Constants, bounds, initial design
@@ -44,7 +43,7 @@ fprintf('MDA at x0: %d it, MTOW = %.0f kg, W_fuel = %.0f kg\n', out0.nIt, out0.y
 opts = optimoptions('fmincon', 'Algorithm', 'sqp', 'Display', 'iter', ...
     'FiniteDifferenceType', 'forward', 'FiniteDifferenceStepSize', 1e-2, ...   
     'ConstraintTolerance', 1e-3, 'OptimalityTolerance', 1e-3, 'StepTolerance', 1e-4, ...
-    'MaxIterations', 30, 'MaxFunctionEvaluations', 1500, 'FunValCheck', 'off', ...
+    'MaxIterations', 13, 'MaxFunctionEvaluations', 1500, 'FunValCheck', 'off', ...
     'OutputFcn', @(xh, ov, st) logIter(xh, ov, st, C)); %SQP, forward FD, step from the step-size study, OutputFcn = logIter
 
 n = numel(xhat0); %n of design variables
@@ -59,8 +58,7 @@ out_opt  = evalDesign(xhat_opt, C);
 save('results/final.mat', 'xhat_opt', 'f_opt', 'exitflag', 'output', 'T_run', ...
     'out_init', 'out_opt', 'opts', 'C');
 
-elpased = toc;
-HIST.time = elapsed;
+HIST.time = toc(tALL);
 
 %5. Display Results
 makePlots(out_init, out_opt, HIST, C);
